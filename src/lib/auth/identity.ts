@@ -1,5 +1,6 @@
 // Supabase Auth requires an email-shaped identifier on a domain with real MX records.
-// Set NEXT_PUBLIC_AUTH_EMAIL_DOMAIN in .env.local (see FINAL_SETUP.md).
+// Set NEXT_PUBLIC_AUTH_EMAIL_DOMAIN in .env.local (see FINAL_SETUP.md). Default: gmail.com.
+// WARNING: never change this algorithm or domain once members exist, or they cannot log in.
 const DOMAIN = process.env.NEXT_PUBLIC_AUTH_EMAIL_DOMAIN || "gmail.com";
 
 export function normalizeName(first: string, last: string) {

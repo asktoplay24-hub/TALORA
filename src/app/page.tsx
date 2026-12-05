@@ -8,22 +8,22 @@ import { heroLeft, heroSeam, quizBg, subjects, games } from "@/lib/ui-assets";
 
 const soon = "#"; // routes not built yet
 const nav = [
-  { t: "หน้าหลัก", I: House, href: "/", active: true }, { t: "บทเรียน", I: BookOpen, href: soon, dd: true },
+  { t: "หน้าหลัก", I: House, href: "/", active: true }, { t: "บทเรียน", I: BookOpen, href: "/lessons", dd: true },
   { t: "วิดีโอการสอน", I: PlayCircle, href: soon }, { t: "เกมฝึกสมอง", I: Gamepad2, href: soon },
-  { t: "Quiz Battle", I: Trophy, href: soon }, { t: "ข่าวสาร", I: Newspaper, href: soon }, { t: "เกี่ยวกับเรา", I: Info, href: soon },
+  { t: "Quiz Battle", I: Trophy, href: soon }, { t: "ข่าวสาร", I: Newspaper, href: "/news" }, { t: "เกี่ยวกับเรา", I: Info, href: soon },
 ];
 const features = [
-  { t: "บทเรียนคุณภาพ", d: "สรุปเข้าใจง่าย ครบทุกวิชา", img: "f-book" }, { t: "วิดีโอการสอน", d: "เรียนรู้ได้ทุกที่ ทุกเวลา", img: "f-video" },
+  { t: "บทเรียนคุณภาพ", d: "สรุปเข้าใจง่าย ครบทุกวิชา", img: "f-book", href: "/lessons" }, { t: "วิดีโอการสอน", d: "เรียนรู้ได้ทุกที่ ทุกเวลา", img: "f-video" },
   { t: "เกมฝึกสมอง", d: "สนุกกับเกมที่ช่วยพัฒนา", img: "f-game" }, { t: "Quiz Battle", d: "แข่งขันตอบคำถามสุดมันส์", img: "f-trophy" },
   { t: "สะสมความสำเร็จ", d: "เก็บคะแนน รับเหรียญรางวัล", img: "f-star" },
 ];
 const fade = { WebkitMaskImage: "linear-gradient(to right, transparent, #000 30%)", maskImage: "linear-gradient(to right, transparent, #000 30%)" };
 
-function Head({ icon, title }: { icon: React.ReactNode; title: string }) {
+function Head({ icon, title, href = soon }: { icon: React.ReactNode; title: string; href?: string }) {
   return (
     <div className="mb-3 flex items-center justify-between">
       <h2 className="flex items-center gap-2 text-lg font-bold">{icon}{title}</h2>
-      <Link href={soon} className="flex items-center gap-1 text-xs font-semibold text-indigo-700">ดูทั้งหมด <ArrowRight size={13} /></Link>
+      <Link href={href} className="flex items-center gap-1 text-xs font-semibold text-indigo-700">ดูทั้งหมด <ArrowRight size={13} /></Link>
     </div>
   );
 }
@@ -43,13 +43,13 @@ export default async function Home() {
     <div className="bg-gradient-to-b from-white to-brand-50">
       <header className="sticky top-0 z-30 flex items-center gap-3 bg-white px-4 py-2 shadow-sm">
         <Link href="/"><img src="/ui/logo.png" alt="TALORA" className="h-11 w-auto" /></Link>
-        <nav className="ml-4 hidden flex-1 items-center gap-1 text-sm font-semibold xl:flex">
+        <nav className="ml-2 hidden flex-1 items-center gap-0.5 text-[13px] font-semibold lg:flex 2xl:ml-4 2xl:gap-1 2xl:text-sm">
           {nav.map(({ t, I, href, active, dd }) => (
-            <Link key={t} href={href} className={`flex items-center gap-1.5 rounded-xl px-3 py-2 ${active ? "bg-brand-100 text-brand-600" : "hover:bg-brand-50"}`}><I size={17} />{t}{dd && <ChevronDown size={13} />}</Link>
+            <Link key={t} href={href} className={`flex items-center gap-1.5 rounded-xl px-3 py-2 ${active ? "bg-brand-100 text-brand-600" : "hover:bg-brand-50"}`}><I size={17} className="hidden 2xl:block" />{t}{dd && <ChevronDown size={13} />}</Link>
           ))}
         </nav>
-        <form action="/lessons" className="ml-auto hidden items-center rounded-full border border-brand-100 bg-white px-4 md:flex"><input name="q" placeholder="ค้นหาบทเรียน..." className="w-44 py-2 text-sm outline-none" /><Search size={16} className="text-slate-500" /></form>
-        <div className="ml-auto md:ml-0"><AuthButtons /></div>
+        <form action="/lessons" className="ml-auto hidden items-center rounded-full border border-brand-100 bg-white px-4 xl:flex"><input name="q" placeholder="ค้นหาบทเรียน..." className="w-36 py-2 text-sm outline-none 2xl:w-44" /><Search size={16} className="text-slate-500" /></form>
+        <div className="ml-auto xl:ml-0"><AuthButtons /></div>
       </header>
 
       {!isSupabaseConfigured && <div role="alert" className="bg-amber-100 px-4 py-2 text-center text-sm">ยังไม่ได้ตั้งค่า Supabase — ดู FINAL_SETUP.md</div>}
@@ -60,7 +60,7 @@ export default async function Home() {
           <p className="mt-3 text-3xl font-extrabold italic drop-shadow md:text-5xl">Learn More, <span className="text-sun">Grow More.</span></p>
           <p className="mt-4 max-w-xl text-sm font-medium leading-relaxed md:text-base">แพลตฟอร์มการเรียนรู้ออนไลน์ ที่จะทำให้การเรียนรู้เป็นเรื่องสนุก<br />เรียนได้ทุกที่ ทุกเวลา พร้อมพัฒนาความรู้ไปด้วยกัน!</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={soon} className="flex items-center gap-2 rounded-full bg-sun px-7 py-3 font-bold text-brand-900 shadow-lg hover:brightness-105"><Play size={16} fill="currentColor" />เริ่มต้นเรียนรู้เลย</Link>
+            <Link href="/lessons" className="flex items-center gap-2 rounded-full bg-sun px-7 py-3 font-bold text-brand-900 shadow-lg hover:brightness-105"><Play size={16} fill="currentColor" />เริ่มต้นเรียนรู้เลย</Link>
             <Link href={soon} className="flex items-center gap-2 rounded-full border-2 border-white/80 px-7 py-3 font-semibold hover:bg-white/10"><Play size={16} />ดูวิดีโอแนะนำ</Link>
           </div>
         </div>
@@ -71,7 +71,7 @@ export default async function Home() {
       <main className="mx-auto max-w-[1672px] space-y-5 px-4 pb-8 lg:px-[2.9%]">
         <div className="relative z-10 -mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {features.map((f) => (
-            <Link key={f.t} href={soon} className="card flex items-center gap-3 p-4">
+            <Link key={f.t} href={f.href ?? soon}className="card flex items-center gap-3 p-4">
               <img src={`/ui/${f.img}.png`} alt="" className="h-12 w-12 object-contain" />
               <div className="min-w-0 flex-1"><b className="block text-[15px]">{f.t}</b><span className="text-xs text-slate-500">{f.d}</span></div>
               <ChevronRight size={16} className="shrink-0 text-slate-400" />
@@ -83,7 +83,7 @@ export default async function Home() {
           <section className="card p-4">
             <Head icon={<Star className="fill-sun text-sun" />} title="วิชาแนะนำ" />
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {subjects.map((s) => <Link key={s.label} href={soon} className="rounded-xl p-2 text-center transition hover:-translate-y-1" style={{ background: s.bg }}><img src={s.img} alt="" className="mx-auto h-14 object-contain" /><span className="mt-1 block text-xs font-bold">{s.label}</span></Link>)}
+              {subjects.map((s) => <Link key={s.label} href={`/lessons?subject=${s.img.replace("/ui/s-", "").replace(".png", "")}`} className="rounded-xl p-2 text-center transition hover:-translate-y-1" style={{ background: s.bg }}><img src={s.img} alt="" className="mx-auto h-14 object-contain" /><span className="mt-1 block text-xs font-bold">{s.label}</span></Link>)}
             </div>
           </section>
           <section className="relative flex min-h-[165px] flex-col justify-center overflow-hidden rounded-2xl p-6 text-white shadow-soft" style={{ background: `linear-gradient(120deg, #6d28d9, ${quizBg})` }}>
@@ -101,10 +101,10 @@ export default async function Home() {
         </div>
 
         <div className="grid gap-4 lg:grid-cols-[513fr_551fr_496fr]">
-          <section><Head icon={<BookOpen className="text-brand-500" />} title="บทเรียนล่าสุด" />
+          <section><Head icon={<BookOpen className="text-brand-500" />} title="บทเรียนล่าสุด" href="/lessons" />
             {lessons.length ? <div className="card divide-y">{lessons.map((l) => <Link key={l.id} href={`/lessons/${l.id}`} className="block p-4 font-semibold">{l.title}</Link>)}</div> : <Empty text="ยังไม่มีบทเรียน — Admin เพิ่มได้ที่ /admin" />}
           </section>
-          <section><Head icon={<Megaphone className="text-brand-500" />} title="ข่าวสารและบทความ" />
+          <section><Head icon={<Megaphone className="text-brand-500" />} title="ข่าวสารและบทความ" href="/news" />
             {news.length ? <div className="card divide-y">{news.map((n) => <Link key={n.id} href={`/news/${n.id}`} className="block p-4 font-semibold">{n.title}</Link>)}</div> : <Empty text="ยังไม่มีข่าวสาร" />}
           </section>
           <section className="relative flex min-h-[150px] flex-col justify-center overflow-hidden rounded-2xl bg-gradient-to-r from-brand-600 to-fuchsia-500 p-6 text-white shadow-soft">
