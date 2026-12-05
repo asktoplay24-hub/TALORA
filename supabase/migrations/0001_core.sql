@@ -1,0 +1,32 @@
+create extension if not exists pgcrypto;
+create table public.profiles(id uuid primary key references auth.users on delete cascade, display_name text, avatar_url text, role text not null default 'member' check(role in('member','admin')), points int not null default 0, created_at timestamptz default now());
+create table public.subjects(id uuid primary key default gen_random_uuid(), slug text unique not null, name_th text not null, name_en text not null);
+create table public.lessons(id uuid primary key default gen_random_uuid(), subject_id uuid references public.subjects, title text not null, body text, level text, difficulty text, cover_url text, views int default 0, published boolean default false, created_at timestamptz default now());
+create table public.news(id uuid primary key default gen_random_uuid(), title text not null, body text, source text, published boolean default false, published_at timestamptz default now());
+create table public.quizzes(id uuid primary key default gen_random_uuid(), owner_id uuid not null references public.profiles, title text not null, description text, subject_id uuid references public.subjects, status text not null default 'draft' check(status in('draft','published')), created_at timestamptz default now());
+create table public.quiz_questions(id uuid primary key default gen_random_uuid(), quiz_id uuid not null references public.quizzes on delete cascade, position int not null, prompt text not null, points int default 100, seconds int default 20, explanation text);
+create table public.quiz_options(id uuid primary key default gen_random_uuid(), question_id uuid not null references public.quiz_questions on delete cascade, label text not null, is_correct boolean not null default false);
+create index on public.lessons(subject_id); create index on public.quiz_questions(quiz_id);
+create or replace function public.is_admin() returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from profiles where id=auth.uid() and role='admin') $$;
+create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path=public as $$ begin insert into profiles(id,display_name) values(new.id,split_part(new.email,'@',1)); return new; end $$;
+create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();
+-- block role/points self-edit
+create or replace function public.guard_profile() returns trigger language plpgsql as $$ begin if auth.uid() is not null and not public.is_admin() then new.role:=old.role; new.points:=old.points; end if; return new; end $$;
+create trigger guard_profile before update on public.profiles for each row execute function public.guard_profile();
+alter table public.profiles enable row level security; alter table public.subjects enable row level security; alter table public.lessons enable row level security; alter table public.news enable row level security; alter table public.quizzes enable row level security; alter table public.quiz_questions enable row level security; alter table public.quiz_options enable row level security;
+create policy p_sel on public.profiles for select using(id=auth.uid() or public.is_admin());
+create policy p_upd on public.profiles for update using(id=auth.uid() or public.is_admin());
+create policy s_sel on public.subjects for select using(true);
+create policy s_adm on public.subjects for all using(public.is_admin()) with check(public.is_admin());
+create policy l_sel on public.lessons for select using(published or public.is_admin());
+create policy l_adm on public.lessons for all using(public.is_admin()) with check(public.is_admin());
+create policy n_sel on public.news for select using(published or public.is_admin());
+create policy n_adm on public.news for all using(public.is_admin()) with check(public.is_admin());
+create policy q_sel on public.quizzes for select using(status='published' or owner_id=auth.uid() or public.is_admin());
+create policy q_ins on public.quizzes for insert with check(owner_id=auth.uid());
+create policy q_mod on public.quizzes for update using(owner_id=auth.uid() or public.is_admin());
+create policy q_del on public.quizzes for delete using(owner_id=auth.uid() or public.is_admin());
+create policy qq_all on public.quiz_questions for all using(exists(select 1 from quizzes q where q.id=quiz_id and (q.owner_id=auth.uid() or public.is_admin()))) with check(exists(select 1 from quizzes q where q.id=quiz_id and (q.owner_id=auth.uid() or public.is_admin())));
+create policy qq_sel on public.quiz_questions for select using(exists(select 1 from quizzes q where q.id=quiz_id and q.status='published'));
+-- is_correct must not leak to clients: options readable only by owner/admin; players get options via a server route that strips is_correct
+create policy qo_all on public.quiz_options for all using(exists(select 1 from quiz_questions x join quizzes q on q.id=x.quiz_id where x.id=question_id and (q.owner_id=auth.uid() or public.is_admin()))) with check(exists(select 1 from quiz_questions x join quizzes q on q.id=x.quiz_id where x.id=question_id and (q.owner_id=auth.uid() or public.is_admin())));
