@@ -19,6 +19,7 @@ export default async function AuthButtons() {
   return (
     <div className="flex items-center gap-2 text-sm">
       {p?.role === "admin" && <Link href="/admin" className="rounded-full bg-sun px-3 py-1.5 font-semibold text-brand-900">Admin</Link>}
+      <Link href="/my/quizzes" className="hidden font-semibold text-brand-600 lg:inline">ชุดคำถามของฉัน</Link>
       <Link href="/profile" className="flex items-center gap-2 rounded-full bg-brand-100 py-1 pl-1 pr-4 font-semibold text-brand-600">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {p?.avatar_url ? <img src={p.avatar_url} alt="" className="h-7 w-7 rounded-full object-cover" /> : <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500 text-white">{(p?.display_name ?? "?").slice(0, 1)}</span>}

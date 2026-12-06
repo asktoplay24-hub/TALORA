@@ -14,9 +14,11 @@ create policy p_ins on public.profiles for insert with check (id = auth.uid() an
 
 -- Avatar storage: public read, each user writes only inside their own folder.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('avatars', 'avatars', true, 2097152, array['image/jpeg','image/png','image/webp'])
+values ('avatars', 'avatars', true, 15728640, array['image/jpeg','image/png','image/webp'])
 on conflict (id) do nothing;
 drop policy if exists av_ins on storage.objects; drop policy if exists av_upd on storage.objects; drop policy if exists av_del on storage.objects;
 create policy av_ins on storage.objects for insert to authenticated with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy av_upd on storage.objects for update to authenticated using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy av_del on storage.objects for delete to authenticated using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists av_sel on storage.objects;
+create policy av_sel on storage.objects for select to authenticated using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
