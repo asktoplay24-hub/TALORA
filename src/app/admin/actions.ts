@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { LEVELS, DIFFS } from "@/lib/options";
+import { videoEmbed } from "@/lib/video";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const str = (fd: FormData, k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max);
@@ -56,4 +57,22 @@ export async function deleteNews(fd: FormData): Promise<void> {
   const { error } = await sb.from("news").delete().eq("id", id);
   if (error) fail("/admin/news", error.message);
   refresh(); redirect("/admin/news?saved=1");
+}
+
+export async function saveVideo(fd: FormData): Promise<void> {
+  const sb = await requireAdmin();
+  const id = str(fd, "id", 36), title = str(fd, "title", 200), url = str(fd, "url", 500), subject = str(fd, "subject_id", 36);
+  if (!title) fail("/admin/videos", "ต้องกรอกชื่อวิดีโอ");
+  if (!videoEmbed(url)) fail("/admin/videos", "ลิงก์ต้องเป็น YouTube หรือไฟล์ .mp4/.webm แบบ https://");
+  const row = { title, url, description: str(fd, "description", 2000) || null, subject_id: UUID.test(subject) ? subject : null, published: fd.get("published") === "on" };
+  const { error } = UUID.test(id) ? await sb.from("videos").update(row).eq("id", id) : await sb.from("videos").insert(row);
+  if (error) fail("/admin/videos", error.message);
+  revalidatePath("/videos"); redirect("/admin/videos?saved=1");
+}
+export async function deleteVideo(fd: FormData): Promise<void> {
+  const sb = await requireAdmin(); const id = str(fd, "id", 36);
+  if (!UUID.test(id)) fail("/admin/videos", "รหัสไม่ถูกต้อง");
+  const { error } = await sb.from("videos").delete().eq("id", id);
+  if (error) fail("/admin/videos", error.message);
+  revalidatePath("/videos"); redirect("/admin/videos?saved=1");
 }

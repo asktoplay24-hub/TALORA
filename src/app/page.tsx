@@ -9,13 +9,13 @@ import { heroLeft, heroSeam, quizBg, subjects, games } from "@/lib/ui-assets";
 const soon = "#"; // routes not built yet
 const nav = [
   { t: "หน้าหลัก", I: House, href: "/", active: true }, { t: "บทเรียน", I: BookOpen, href: "/lessons", dd: true },
-  { t: "วิดีโอการสอน", I: PlayCircle, href: soon }, { t: "เกมฝึกสมอง", I: Gamepad2, href: soon },
-  { t: "Quiz Battle", I: Trophy, href: soon }, { t: "ข่าวสาร", I: Newspaper, href: "/news" }, { t: "เกี่ยวกับเรา", I: Info, href: soon },
+  { t: "วิดีโอการสอน", I: PlayCircle, href: "/videos" }, { t: "เกมฝึกสมอง", I: Gamepad2, href: "/games" },
+  { t: "Quiz Battle", I: Trophy, href: "/quiz" }, { t: "ข่าวสาร", I: Newspaper, href: "/news" }, { t: "เกี่ยวกับเรา", I: Info, href: "/about" },
 ];
 const features = [
-  { t: "บทเรียนคุณภาพ", d: "สรุปเข้าใจง่าย ครบทุกวิชา", img: "f-book", href: "/lessons" }, { t: "วิดีโอการสอน", d: "เรียนรู้ได้ทุกที่ ทุกเวลา", img: "f-video" },
-  { t: "เกมฝึกสมอง", d: "สนุกกับเกมที่ช่วยพัฒนา", img: "f-game" }, { t: "Quiz Battle", d: "แข่งขันตอบคำถามสุดมันส์", img: "f-trophy" },
-  { t: "สะสมความสำเร็จ", d: "เก็บคะแนน รับเหรียญรางวัล", img: "f-star" },
+  { t: "บทเรียนคุณภาพ", d: "สรุปเข้าใจง่าย ครบทุกวิชา", img: "f-book", href: "/lessons" }, { t: "วิดีโอการสอน", d: "เรียนรู้ได้ทุกที่ ทุกเวลา", img: "f-video", href: "/videos" },
+  { t: "เกมฝึกสมอง", d: "สนุกกับเกมที่ช่วยพัฒนา", img: "f-game", href: "/games" }, { t: "Quiz Battle", d: "แข่งขันตอบคำถามสุดมันส์", img: "f-trophy", href: "/quiz" },
+  { t: "สะสมความสำเร็จ", d: "เก็บคะแนน รับเหรียญรางวัล", img: "f-star", href: "/profile" },
 ];
 const fade = { WebkitMaskImage: "linear-gradient(to right, transparent, #000 30%)", maskImage: "linear-gradient(to right, transparent, #000 30%)" };
 
@@ -61,7 +61,7 @@ export default async function Home() {
           <p className="mt-4 max-w-xl text-sm font-medium leading-relaxed md:text-base">แพลตฟอร์มการเรียนรู้ออนไลน์ ที่จะทำให้การเรียนรู้เป็นเรื่องสนุก<br />เรียนได้ทุกที่ ทุกเวลา พร้อมพัฒนาความรู้ไปด้วยกัน!</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/lessons" className="flex items-center gap-2 rounded-full bg-sun px-7 py-3 font-bold text-brand-900 shadow-lg hover:brightness-105"><Play size={16} fill="currentColor" />เริ่มต้นเรียนรู้เลย</Link>
-            <Link href={soon} className="flex items-center gap-2 rounded-full border-2 border-white/80 px-7 py-3 font-semibold hover:bg-white/10"><Play size={16} />ดูวิดีโอแนะนำ</Link>
+            <Link href="/videos" className="flex items-center gap-2 rounded-full border-2 border-white/80 px-7 py-3 font-semibold hover:bg-white/10"><Play size={16} />ดูวิดีโอแนะนำ</Link>
           </div>
         </div>
         <img src="/ui/hero-art.png" alt="" className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-auto max-w-[62%] object-cover object-left md:block" style={fade} />
@@ -71,7 +71,7 @@ export default async function Home() {
       <main className="mx-auto max-w-[1672px] space-y-5 px-4 pb-8 lg:px-[2.9%]">
         <div className="relative z-10 -mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {features.map((f) => (
-            <Link key={f.t} href={f.href ?? soon}className="card flex items-center gap-3 p-4">
+            <Link key={f.t} href={f.href ?? soon} className="card flex items-center gap-3 p-4">
               <img src={`/ui/${f.img}.png`} alt="" className="h-12 w-12 object-contain" />
               <div className="min-w-0 flex-1"><b className="block text-[15px]">{f.t}</b><span className="text-xs text-slate-500">{f.d}</span></div>
               <ChevronRight size={16} className="shrink-0 text-slate-400" />
@@ -81,7 +81,7 @@ export default async function Home() {
 
         <div className="grid gap-4 lg:grid-cols-[605fr_500fr_467fr]">
           <section className="card p-4">
-            <Head icon={<Star className="fill-sun text-sun" />} title="วิชาแนะนำ" />
+            <Head icon={<Star className="fill-sun text-sun" />} title="วิชาแนะนำ" href="/lessons" />
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {subjects.map((s) => <Link key={s.label} href={`/lessons?subject=${s.img.replace("/ui/s-", "").replace(".png", "")}`} className="rounded-xl p-2 text-center transition hover:-translate-y-1" style={{ background: s.bg }}><img src={s.img} alt="" className="mx-auto h-14 object-contain" /><span className="mt-1 block text-xs font-bold">{s.label}</span></Link>)}
             </div>
@@ -90,12 +90,12 @@ export default async function Home() {
             <img src="/ui/quiz-art.png" alt="" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto" style={fade} />
             <h2 className="relative flex items-center gap-2 text-xl font-extrabold"><Trophy className="text-sun" />TALORA Quiz Battle</h2>
             <p className="relative mt-2 max-w-[60%] text-sm">ตอบคำถาม แข่งขันกับเพื่อน<br />ได้ทั้งแบบ Live และ Solo!</p>
-            <Link href={soon} className="relative mt-4 inline-flex w-fit items-center gap-1 rounded-full bg-sun px-5 py-2 text-sm font-bold text-brand-900">เริ่มเล่นเลย <ArrowRight size={15} /></Link>
+            <Link href="/quiz" className="relative mt-4 inline-flex w-fit items-center gap-1 rounded-full bg-sun px-5 py-2 text-sm font-bold text-brand-900">เริ่มเล่นเลย <ArrowRight size={15} /></Link>
           </section>
           <section className="card p-4">
-            <Head icon={<Gamepad2 className="text-brand-500" />} title="เกมฝึกสมองยอดนิยม" />
+            <Head icon={<Gamepad2 className="text-brand-500" />} title="เกมฝึกสมองยอดนิยม" href="/games" />
             <div className="grid grid-cols-4 gap-2">
-              {games.map((g) => <Link key={g.label} href={soon} className="rounded-xl p-1.5 text-center transition hover:-translate-y-1" style={{ background: g.bg }}><img src={g.img} alt="" className="mx-auto h-14 object-contain" /><span className="mt-1 block text-[11px] font-bold">{g.label}</span></Link>)}
+              {games.map((g) => <Link key={g.label} href={`/games/${g.img.replace("/ui/g-", "").replace(".png", "")}`} className="rounded-xl p-1.5 text-center transition hover:-translate-y-1" style={{ background: g.bg }}><img src={g.img} alt="" className="mx-auto h-14 object-contain" /><span className="mt-1 block text-[11px] font-bold">{g.label}</span></Link>)}
             </div>
           </section>
         </div>
@@ -118,7 +118,7 @@ export default async function Home() {
 
       <footer className="flex flex-wrap items-center gap-4 bg-brand-900 px-6 py-4 text-sm text-white">
         <img src="/ui/footer-logo.png" alt="TALORA" className="h-10 w-auto" />
-        <nav className="mx-auto flex flex-wrap gap-x-4 gap-y-1 font-medium">{["หน้าหลัก", "บทเรียน", "วิดีโอการสอน", "เกมฝึกสมอง", "Quiz Battle", "ข่าวสาร", "เกี่ยวกับเรา"].map((t) => <Link key={t} href={soon}>{t}</Link>)}</nav>
+        <nav className="mx-auto flex flex-wrap gap-x-4 gap-y-1 font-medium">{([["หน้าหลัก", "/"], ["บทเรียน", "/lessons"], ["วิดีโอการสอน", "/videos"], ["เกมฝึกสมอง", "/games"], ["Quiz Battle", "/quiz"], ["ข่าวสาร", "/news"], ["เกี่ยวกับเรา", "/about"]] as [string, string][]).map(([t, h]) => <Link key={t} href={h}>{t}</Link>)}</nav>
         <span className="text-xs">© 2025 TALORA. สงวนลิขสิทธิ์</span>
       </footer>
     </div>
