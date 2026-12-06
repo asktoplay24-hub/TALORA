@@ -8,7 +8,7 @@ export default async function AuthButtons() {
   const guest = (
     <div className="flex items-center gap-2 text-sm font-semibold">
       <Link href="/auth/login" className="rounded-full border border-brand-500 bg-white px-4 py-2 text-brand-600 hover:bg-brand-50">เข้าสู่ระบบ</Link>
-      <Link href="/auth/login" className="flex items-center gap-1 rounded-full bg-brand-500 px-4 py-2 text-white hover:bg-brand-600"><UserPlus size={15} />สมัครสมาชิก</Link>
+      <Link href="/auth/register" className="flex items-center gap-1 rounded-full bg-brand-500 px-4 py-2 text-white hover:bg-brand-600"><UserPlus size={15} />สมัครสมาชิก</Link>
     </div>
   );
   if (!isSupabaseConfigured) return guest;

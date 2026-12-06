@@ -3,10 +3,11 @@ import Link from "next/link";
 import { House, BookOpen, ChevronDown, PlayCircle, Gamepad2, Trophy, Newspaper, Info, Search, Star, ChevronRight, ArrowRight, Megaphone, Play } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import AuthButtons from "@/components/layout/AuthButtons";
+import MobileMenu from "@/components/layout/MobileMenu";
+import { NAV } from "@/lib/nav";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { heroLeft, heroSeam, quizBg, subjects, games } from "@/lib/ui-assets";
 
-const soon = "#"; // routes not built yet
 const nav = [
   { t: "หน้าหลัก", I: House, href: "/", active: true }, { t: "บทเรียน", I: BookOpen, href: "/lessons", dd: true },
   { t: "วิดีโอการสอน", I: PlayCircle, href: "/videos" }, { t: "เกมฝึกสมอง", I: Gamepad2, href: "/games" },
@@ -15,11 +16,11 @@ const nav = [
 const features = [
   { t: "บทเรียนคุณภาพ", d: "สรุปเข้าใจง่าย ครบทุกวิชา", img: "f-book", href: "/lessons" }, { t: "วิดีโอการสอน", d: "เรียนรู้ได้ทุกที่ ทุกเวลา", img: "f-video", href: "/videos" },
   { t: "เกมฝึกสมอง", d: "สนุกกับเกมที่ช่วยพัฒนา", img: "f-game", href: "/games" }, { t: "Quiz Battle", d: "แข่งขันตอบคำถามสุดมันส์", img: "f-trophy", href: "/quiz" },
-  { t: "สะสมความสำเร็จ", d: "เก็บคะแนน รับเหรียญรางวัล", img: "f-star", href: "/profile" },
+  { t: "สะสมความสำเร็จ", d: "เก็บคะแนน รับเหรียญรางวัล", img: "f-star", href: "/achievements" },
 ];
 const fade = { WebkitMaskImage: "linear-gradient(to right, transparent, #000 30%)", maskImage: "linear-gradient(to right, transparent, #000 30%)" };
 
-function Head({ icon, title, href = soon }: { icon: React.ReactNode; title: string; href?: string }) {
+function Head({ icon, title, href }: { icon: React.ReactNode; title: string; href: string }) {
   return (
     <div className="mb-3 flex items-center justify-between">
       <h2 className="flex items-center gap-2 text-lg font-bold">{icon}{title}</h2>
@@ -42,11 +43,23 @@ export default async function Home() {
   return (
     <div className="bg-gradient-to-b from-white to-brand-50">
       <header className="sticky top-0 z-30 flex items-center gap-3 bg-white px-4 py-2 shadow-sm">
+        <MobileMenu />
         <Link href="/"><img src="/ui/logo.png" alt="TALORA" className="h-11 w-auto" /></Link>
         <nav className="ml-2 hidden flex-1 items-center gap-0.5 text-[13px] font-semibold lg:flex 2xl:ml-4 2xl:gap-1 2xl:text-sm">
-          {nav.map(({ t, I, href, active, dd }) => (
-            <Link key={t} href={href} className={`flex items-center gap-1.5 rounded-xl px-3 py-2 ${active ? "bg-brand-100 text-brand-600" : "hover:bg-brand-50"}`}><I size={17} className="hidden 2xl:block" />{t}{dd && <ChevronDown size={13} />}</Link>
-          ))}
+          {nav.map(({ t, I, href, active, dd }) => {
+            const cls = `flex items-center gap-1.5 rounded-xl px-3 py-2 ${active ? "bg-brand-100 text-brand-600" : "hover:bg-brand-50"}`;
+            const inner = <><I size={17} className="hidden 2xl:block" />{t}{dd && <ChevronDown size={13} />}</>;
+            if (!dd) return <Link key={t} href={href} className={cls}>{inner}</Link>;
+            return (
+              <div key={t} className="group relative">
+                <Link href={href} className={cls}>{inner}</Link>
+                <div className="invisible absolute left-0 top-full z-40 min-w-44 rounded-xl bg-white p-2 opacity-0 shadow-soft transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                  <Link href="/lessons" className="block rounded-lg px-3 py-2 hover:bg-brand-50">ทุกวิชา</Link>
+                  {subjects.map((x) => <Link key={x.label} href={`/lessons?subject=${x.img.replace("/ui/s-", "").replace(".png", "")}`} className="block rounded-lg px-3 py-2 hover:bg-brand-50">{x.label}</Link>)}
+                </div>
+              </div>
+            );
+          })}
         </nav>
         <form action="/lessons" className="ml-auto hidden items-center rounded-full border border-brand-100 bg-white px-4 xl:flex"><input name="q" placeholder="ค้นหาบทเรียน..." className="w-36 py-2 text-sm outline-none 2xl:w-44" /><Search size={16} className="text-slate-500" /></form>
         <div className="ml-auto xl:ml-0"><AuthButtons /></div>
@@ -71,7 +84,7 @@ export default async function Home() {
       <main className="mx-auto max-w-[1672px] space-y-5 px-4 pb-8 lg:px-[2.9%]">
         <div className="relative z-10 -mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {features.map((f) => (
-            <Link key={f.t} href={f.href ?? soon} className="card flex items-center gap-3 p-4">
+            <Link key={f.t} href={f.href} className="card flex items-center gap-3 p-4">
               <img src={`/ui/${f.img}.png`} alt="" className="h-12 w-12 object-contain" />
               <div className="min-w-0 flex-1"><b className="block text-[15px]">{f.t}</b><span className="text-xs text-slate-500">{f.d}</span></div>
               <ChevronRight size={16} className="shrink-0 text-slate-400" />
@@ -111,14 +124,14 @@ export default async function Home() {
             <img src="/ui/join-art.png" alt="" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto" style={fade} />
             <h2 className="relative text-xl font-extrabold leading-snug">มาเป็นส่วนหนึ่งกับ<br />ชุมชนการเรียนรู้ของเรา!</h2>
             <p className="relative mt-1 max-w-[62%] text-xs">สมัครสมาชิกวันนี้ เพื่อรับสิทธิ์พิเศษมากมาย</p>
-            <Link href="/auth/login" className="relative mt-3 inline-flex w-fit items-center gap-1 rounded-full bg-white px-5 py-2 text-sm font-bold text-brand-600">สมัครสมาชิกฟรี <ArrowRight size={15} /></Link>
+            <Link href="/auth/register" className="relative mt-3 inline-flex w-fit items-center gap-1 rounded-full bg-white px-5 py-2 text-sm font-bold text-brand-600">สมัครสมาชิกฟรี <ArrowRight size={15} /></Link>
           </section>
         </div>
       </main>
 
       <footer className="flex flex-wrap items-center gap-4 bg-brand-900 px-6 py-4 text-sm text-white">
         <img src="/ui/footer-logo.png" alt="TALORA" className="h-10 w-auto" />
-        <nav className="mx-auto flex flex-wrap gap-x-4 gap-y-1 font-medium">{([["หน้าหลัก", "/"], ["บทเรียน", "/lessons"], ["วิดีโอการสอน", "/videos"], ["เกมฝึกสมอง", "/games"], ["Quiz Battle", "/quiz"], ["ข่าวสาร", "/news"], ["เกี่ยวกับเรา", "/about"]] as [string, string][]).map(([t, h]) => <Link key={t} href={h}>{t}</Link>)}</nav>
+        <nav className="mx-auto flex flex-wrap gap-x-4 gap-y-1 font-medium">{NAV.map(([t, h]) => <Link key={t} href={h}>{t}</Link>)}</nav>
         <span className="text-xs">© 2025 TALORA. สงวนลิขสิทธิ์</span>
       </footer>
     </div>

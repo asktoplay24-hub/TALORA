@@ -4,7 +4,7 @@ export default async function AdminHome() {
   const sb = await createClient();
   const count = async (t: string) => (await sb.from(t).select("id", { count: "exact", head: true })).count ?? 0;
   const [members, lessons, news, quizzes] = await Promise.all([count("profiles"), count("lessons"), count("news"), count("quizzes")]);
-  const cards: [string, number, string | null][] = [["สมาชิก", members, null], ["บทเรียน", lessons, "/admin/lessons"], ["ข่าวสาร", news, "/admin/news"], ["ชุดคำถาม", quizzes, null]];
+  const cards: [string, number, string | null][] = [["สมาชิก", members, "/admin/members"], ["บทเรียน", lessons, "/admin/lessons"], ["ข่าวสาร", news, "/admin/news"], ["ชุดคำถาม", quizzes, "/admin/quizzes"]];
   return (
     <>
       <h1 className="mb-4 text-2xl font-bold">Admin Dashboard</h1>

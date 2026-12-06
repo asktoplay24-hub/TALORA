@@ -1,0 +1,1 @@
+export const NAV: [string, string][] = [["หน้าหลัก", "/"], ["บทเรียน", "/lessons"], ["วิดีโอการสอน", "/videos"], ["เกมฝึกสมอง", "/games"], ["Quiz Battle", "/quiz"], ["ข่าวสาร", "/news"], ["ความสำเร็จ", "/achievements"], ["เกี่ยวกับเรา", "/about"]];

@@ -76,3 +76,18 @@ export async function deleteVideo(fd: FormData): Promise<void> {
   if (error) fail("/admin/videos", error.message);
   revalidatePath("/videos"); redirect("/admin/videos?saved=1");
 }
+
+export async function setRole(fd: FormData): Promise<void> {
+  const sb = await requireAdmin(); const id = str(fd, "id", 36), role = str(fd, "role", 10);
+  if (!UUID.test(id) || !["member", "admin"].includes(role)) fail("/admin/members", "ข้อมูลไม่ถูกต้อง");
+  const { error } = await sb.rpc("admin_set_role", { p_user: id, p_role: role });
+  if (error) fail("/admin/members", error.message);
+  revalidatePath("/admin/members"); redirect("/admin/members?saved=1");
+}
+export async function deleteAnyQuiz(fd: FormData): Promise<void> {
+  const sb = await requireAdmin(); const id = str(fd, "id", 36);
+  if (!UUID.test(id)) fail("/admin/quizzes", "รหัสไม่ถูกต้อง");
+  const { error } = await sb.from("quizzes").delete().eq("id", id);
+  if (error) fail("/admin/quizzes", error.message);
+  revalidatePath("/quiz"); redirect("/admin/quizzes?saved=1");
+}
