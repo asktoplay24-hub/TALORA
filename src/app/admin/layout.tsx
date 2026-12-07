@@ -11,7 +11,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (p?.role !== "admin") redirect("/"); // role verified server-side from DB
   return (
     <div>
-      <nav className="flex gap-4 bg-brand-900 px-6 py-3 text-sm font-semibold text-white"><Link href="/admin">Dashboard</Link><Link href="/admin/lessons">บทเรียน</Link><Link href="/admin/news">ข่าวสาร</Link><Link href="/admin/videos">วิดีโอ</Link><Link href="/admin/members">สมาชิก</Link><Link href="/admin/quizzes">ชุดคำถาม</Link><Link href="/" className="ml-auto">← เว็บไซต์</Link></nav>
+      <nav className="flex gap-4 bg-brand-900 px-6 py-3 text-sm font-semibold text-white"><Link href="/admin">Dashboard</Link><Link href="/admin/lessons">บทเรียน</Link><Link href="/admin/news">ข่าวสาร</Link><Link href="/admin/videos">วิดีโอ</Link><Link href="/admin/members">สมาชิก</Link><Link href="/admin/quizzes">ชุดคำถาม</Link><Link href="/admin/battles">Live Battle</Link><Link href="/" className="ml-auto">← เว็บไซต์</Link></nav>
       <div className="mx-auto max-w-5xl p-6">{children}</div>
     </div>
   );
