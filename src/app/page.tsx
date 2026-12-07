@@ -4,6 +4,7 @@ import { House, BookOpen, ChevronDown, PlayCircle, Gamepad2, Trophy, Newspaper, 
 import { createClient } from "@/lib/supabase/server";
 import AuthButtons from "@/components/layout/AuthButtons";
 import MobileMenu from "@/components/layout/MobileMenu";
+import SearchBox from "@/components/layout/SearchBox";
 import { NAV } from "@/lib/nav";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { heroLeft, heroSeam, quizBg, subjects, games } from "@/lib/ui-assets";
@@ -42,7 +43,7 @@ export default async function Home() {
   }
   return (
     <div className="bg-gradient-to-b from-white to-brand-50">
-      <header className="sticky top-0 z-30 flex items-center gap-3 bg-white px-4 py-2 shadow-sm">
+      <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-3 gap-y-2 bg-white px-4 py-2 shadow-sm">
         <MobileMenu />
         <Link href="/"><img src="/ui/logo.png" alt="TALORA" className="h-11 w-auto" /></Link>
         <nav className="ml-2 hidden flex-1 items-center gap-0.5 text-[13px] font-semibold lg:flex 2xl:ml-4 2xl:gap-1 2xl:text-sm">
@@ -61,8 +62,9 @@ export default async function Home() {
             );
           })}
         </nav>
-        <form action="/lessons" className="ml-auto hidden items-center rounded-full border border-brand-100 bg-white px-4 xl:flex"><input name="q" placeholder="ค้นหาบทเรียน..." className="w-36 py-2 text-sm outline-none 2xl:w-44" /><Search size={16} className="text-slate-500" /></form>
+        <SearchBox variant="desktop" />
         <div className="ml-auto xl:ml-0"><AuthButtons /></div>
+        <SearchBox variant="mobile" />
       </header>
 
       {!isSupabaseConfigured && <div role="alert" className="bg-amber-100 px-4 py-2 text-center text-sm">ยังไม่ได้ตั้งค่า Supabase — ดู FINAL_SETUP.md</div>}
