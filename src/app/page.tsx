@@ -4,6 +4,7 @@ import { House, BookOpen, ChevronDown, PlayCircle, Gamepad2, Trophy, Newspaper, 
 import { createClient } from "@/lib/supabase/server";
 import AuthButtons from "@/components/layout/AuthButtons";
 import MobileMenu from "@/components/layout/MobileMenu";
+import { InstallButton } from "@/components/pwa/Pwa";
 import SearchBox from "@/components/layout/SearchBox";
 import { NAV } from "@/lib/nav";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -134,6 +135,7 @@ export default async function Home() {
       <footer className="flex flex-wrap items-center gap-4 bg-brand-900 px-6 py-4 text-sm text-white">
         <img src="/ui/footer-logo.png" alt="TALORA" className="h-10 w-auto" />
         <nav className="mx-auto flex flex-wrap gap-x-4 gap-y-1 font-medium">{NAV.map(([t, h]) => <Link key={t} href={h}>{t}</Link>)}</nav>
+        <InstallButton />
         <span className="text-xs">© 2025 TALORA. สงวนลิขสิทธิ์</span>
       </footer>
     </div>
